@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Web IDE Pro</title>
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root[data-theme="dark"] {
+    --bg-0: #0d0d14;
+    --bg-1: #13131c;
+    --bg-2: #1a1a26;
+    --bg-3: #22222f;
+    --bg-hover: #2a2a3a;
+    --bg-active: #32324a;
+    --border: #2a2a3a;
+    --border-light: #35354a;
+    --fg-0: #e4e6f0;
+    --fg-1: #b0b4c8;
+    --fg-2: #6b7085;
+    --accent: #7c9eff;
+    --accent-2: #a78bfa;
+    --accent-glow: rgba(124, 158, 255, 0.15);
+    --success: #34d399;
+    --danger: #f87171;
+    --warning: #fbbf24;
+    --code-bg: #13131c;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --preview-bg: #ffffff;
+  }
+  :root[data-theme="light"] {
+    --bg-0: #f8f9fc;
+    --bg-1: #ffffff;
+    --bg-2: #f1f3f8;
+    --bg-3: #e8ebf3;
+    --bg-hover: #eef1f8;
+    --bg-active: #e0e5f0;
+    --border: #e1e5ee;
+    --border-light: #d0d6e2;
+    --fg-0: #1a1d29;
+    --fg-1: #4a5062;
+    --fg-2: #8890a5;
+    --accent: #4f6fff;
+    --accent-2: #7c5cff;
+    --accent-glow: rgba(79, 111, 255, 0.12);
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --code-bg: #f8f9fc;
+    --shadow: 0 8px 32px rgba(20, 30, 60, 0.08);
+    --preview-bg: #ffffff;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg-0);
+    color: var(--fg-0);
+    overflow: hidden;
+    font-size: 14px;
+    transition: background 0.3s, color 0.3s;
+  }
+  body { display: flex; flex-direction: column; }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: rgba(13, 13, 20, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 99;
+    pointer-events: none;
+  }
+  [data-theme="light"] body::before {
+    background: rgba(248, 249, 252, 0.85);
+  }
+
+  svg { width: 16px; height: 16px; stroke-width: 2; fill: none; stroke: currentColor; flex-shrink: 0; }
+  .icon-18 svg { width: 18px; height: 18px; }
+  .icon-20 svg { width: 20px; height: 20px; }
+
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 20px;
+    margin-top: 44px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    height: 58px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .logo-mark {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    box-shadow: 0 4px 12px var(--accent-glow);
+  }
+  .logo-mark svg { width: 18px; height: 18px; stroke: white; }
+  .logo-text { color: var(--fg-0); }
+  .logo-text span {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header-spacer { flex: 1; }
+
+  .btn {
+    background: var(--bg-2);
+    color: var(--fg-0);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-light);
+    transform: translateY(-1px);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn svg { width: 15px; height: 15px; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white; border-color: transparent;
+    box-shadow: 0 4px 12px var(--accent-glow);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 6px 20px var(--accent-glow);
+    filter: brightness(1.1);
+    border-color: transparent;
+  }
+
+  .btn-icon {
+    padding: 8px;
+    width: 34px; height: 34px;
+    justify-content: center;
+  }
+  .btn-danger:hover {
+    background: var(--danger); color: white;
+    border-color: var(--danger);
+  }
+
+  .theme-toggle {
+    position: relative;
+    width: 56px; height: 30px;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    cursor: pointer;
+    transition: background 0.3s;
+    display: flex; align-items: center;
+    padding: 2px;
+  }
+  .theme-toggle .knob {
+    width: 24px; height: 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+  }
+  .theme-toggle .knob svg { width: 13px; height: 13px; }
+  [data-theme="dark"] .theme-toggle .knob { transform: translateX(-26px); }
+
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    background: var(--bg-0);
+  }
+
+  .sidebar {
+    width: 240px;
+    background: var(--bg-1);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .sidebar-header {
+    padding: 14px 16px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--fg-2);
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .file-count-badge {
+    background: var(--bg-3);
+    color: var(--fg-1);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .file-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .file-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 2px;
+    transition: all 0.12s ease;
+    position: relative;
+    border: 1px solid transparent;
+  }
+  .file-item:hover { background: var(--bg-hover); }
+  .file-item.active {
+    background: var(--bg-active);
+    border-color: var(--border-light);
+    color: var(--fg-0);
+  }
+  .file-item.active::before {
+    content: '';
+    position: absolute;
+    right: -8px;
+    top: 50%; transform: translateY(-50%);
+    width: 3px; height: 60%;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    border-radius: 2px;
+  }
+  .file-icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.3px;
+  }
+  .file-icon.html { background: linear-gradient(135deg, #e34c26, #f06529); }
+  .file-icon.css { background: linear-gradient(135deg, #264de4, #2965f1); }
+  .file-icon.js { background: linear-gradient(135deg, #f7df1e, #e8c500); color: #000; }
+  .file-icon.php { background: linear-gradient(135deg, #777bb4, #8b8fcc); }
+  .file-icon.txt { background: linear-gradient(135deg, #6b7085, #8890a5); }
+  .file-item .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fg-0);
+    font-weight: 500;
+  }
+  .file-item .del {
+    opacity: 0;
+    background: none; border: none;
+    color: var(--danger); cursor: pointer;
+    padding: 3px; border-radius: 4px;
+    display: flex; align-items: center;
+    transition: all 0.15s;
+  }
+  .file-item .del svg { width: 13px; height: 13px; }
+  .file-item:hover .del { opacity: 1; }
+  .file-item .del:hover { background: rgba(248, 113, 113, 0.15); }
+
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .editor-toolbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    min-height: 48px;
+  }
+  .current-file {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg-0);
+  }
+  .current-file svg { color: var(--fg-2); }
+  .status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+  .status.saved {
+    color: var(--success);
+    background: rgba(52, 211, 153, 0.1);
+  }
+  .status.unsaved {
+    color: var(--warning);
+    background: rgba(251, 191, 36, 0.1);
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status.saved .status-dot { animation: none; }
+  .status.unsaved .status-dot { animation: pulse 1.5s infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .split {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .pane {
+    display: flex; flex-direction: column;
+    min-width: 0;
+  }
+  .pane.editor-pane { flex: 1; }
+  .pane.preview-pane {
+    flex: 1;
+    border-right: 1px solid var(--border);
+  }
+
+  .pane-header {
+    padding: 10px 16px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--fg-2);
+    font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+    min-height: 42px;
+  }
+  .pane-header-left {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pane-header-left svg { color: var(--accent); }
+
+  .editor-container {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: var(--code-bg);
+  }
+  .editor-container .CodeMirror {
+    position: absolute; inset: 0;
+    height: 100%;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+    line-height: 1.6;
+    transition: background 0.3s;
+  }
+  .editor-container .CodeMirror-gutters { transition: background 0.3s; }
+
+  [data-theme="dark"] .CodeMirror {
+    background: #13131c !important;
+    color: #e4e6f0 !important;
+  }
+  [data-theme="dark"] .CodeMirror-gutters {
+    background: #13131c !important;
+    border-left: 1px solid #2a2a3a !important;
+  }
+  [data-theme="dark"] .CodeMirror-linenumber { color: #4a5062 !important; }
+  [data-theme="dark"] .CodeMirror-cursor { border-right-color: #7c9eff !important; }
+  [data-theme="dark"] .CodeMirror-selected { background: #2a2a3a !important; }
+  [data-theme="dark"] .CodeMirror-activeline-background { background: rgba(124,158,255,0.05) !important; }
+
+  [data-theme="dark"] .cm-s-default .cm-tag { color: #f87171; }
+  [data-theme="dark"] .cm-s-default .cm-attribute { color: #fbbf24; }
+  [data-theme="dark"] .cm-s-default .cm-string { color: #34d399; }
+  [data-theme="dark"] .cm-s-default .cm-keyword { color: #a78bfa; }
+  [data-theme="dark"] .cm-s-default .cm-def { color: #7c9eff; }
+  [data-theme="dark"] .cm-s-default .cm-variable { color: #e4e6f0; }
+  [data-theme="dark"] .cm-s-default .cm-variable-2 { color: #7c9eff; }
+  [data-theme="dark"] .cm-s-default .cm-number { color: #fb923c; }
+  [data-theme="dark"] .cm-s-default .cm-comment { color: #6b7085; font-style: italic; }
+  [data-theme="dark"] .cm-s-default .cm-property { color: #7c9eff; }
+  [data-theme="dark"] .cm-s-default .cm-operator { color: #e4e6f0; }
+  [data-theme="dark"] .cm-s-default .cm-atom { color: #fb923c; }
+  [data-theme="dark"] .cm-s-default .cm-qualifier { color: #fbbf24; }
+  [data-theme="dark"] .cm-s-default .cm-builtin { color: #a78bfa; }
+
+  [data-theme="light"] .CodeMirror {
+    background: #f8f9fc !important;
+    color: #1a1d29 !important;
+  }
+  [data-theme="light"] .CodeMirror-gutters {
+    background: #f8f9fc !important;
+    border-left: 1px solid #e1e5ee !important;
+  }
+  [data-theme="light"] .CodeMirror-linenumber { color: #a0a8bd !important; }
+  [data-theme="light"] .CodeMirror-cursor { border-right-color: #4f6fff !important; }
+  [data-theme="light"] .CodeMirror-selected { background: #d8e0ff !important; }
+  [data-theme="light"] .CodeMirror-activeline-background { background: rgba(79,111,255,0.04) !important; }
+
+  [data-theme="light"] .cm-s-default .cm-tag { color: #d93025; }
+  [data-theme="light"] .cm-s-default .cm-attribute { color: #b8860b; }
+  [data-theme="light"] .cm-s-default .cm-string { color: #0a8754; }
+  [data-theme="light"] .cm-s-default .cm-keyword { color: #7c3aed; }
+  [data-theme="light"] .cm-s-default .cm-def { color: #2563eb; }
+  [data-theme="light"] .cm-s-default .cm-variable { color: #1a1d29; }
+  [data-theme="light"] .cm-s-default .cm-variable-2 { color: #2563eb; }
+  [data-theme="light"] .cm-s-default .cm-number { color: #ea580c; }
+  [data-theme="light"] .cm-s-default .cm-comment { color: #8890a5; font-style: italic; }
+  [data-theme="light"] .cm-s-default .cm-property { color: #2563eb; }
+  [data-theme="light"] .cm-s-default .cm-operator { color: #1a1d29; }
+  [data-theme="light"] .cm-s-default .cm-atom { color: #ea580c; }
+  [data-theme="light"] .cm-s-default .cm-qualifier { color: #b8860b; }
+  [data-theme="light"] .cm-s-default .cm-builtin { color: #7c3aed; }
+
+  iframe#preview {
+    flex: 1;
+    border: none;
+    background: var(--preview-bg);
+    width: 100%;
+  }
+
+  .console-panel {
+    height: 190px;
+    background: var(--bg-1);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: height 0.2s;
+  }
+  .console-panel.collapsed { height: 42px; }
+  .console-panel.collapsed .console-body { display: none; }
+  .console-header {
+    padding: 8px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--fg-2);
+    font-weight: 600;
+    min-height: 42px;
+    flex-shrink: 0;
+  }
+  .console-title {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .console-title svg { color: var(--accent); }
+  .console-badge {
+    background: var(--bg-3);
+    color: var(--fg-1);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+  }
+  .console-badge.has-error {
+    background: var(--danger);
+    color: white;
+  }
+  .console-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 16px;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .console-entry {
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-right: 3px solid transparent;
+    font-size: 12px;
+  }
+  .console-entry.error {
+    color: var(--danger);
+    background: rgba(248, 113, 113, 0.08);
+    border-right-color: var(--danger);
+  }
+  .console-entry.warn {
+    color: var(--warning);
+    background: rgba(251, 191, 36, 0.08);
+    border-right-color: var(--warning);
+  }
+  .console-entry.info {
+    color: var(--accent);
+    background: var(--accent-glow);
+    border-right-color: var(--accent);
+  }
+  .console-entry.log {
+    color: var(--fg-0);
+    background: var(--bg-2);
+  }
+  .console-time {
+    color: var(--fg-2);
+    font-size: 10px;
+    margin-left: 6px;
+    opacity: 0.7;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(8px);
+  }
+  .modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 440px;
+    max-width: 90vw;
+    box-shadow: var(--shadow);
+    animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 22px;
+  }
+  .modal-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+  }
+  .modal h3 {
+    color: var(--fg-0);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .modal label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--fg-1);
+    font-weight: 500;
+  }
+  .modal input, .modal select {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--fg-0);
+    font-family: inherit;
+    font-size: 13px;
+    margin-bottom: 18px;
+    transition: all 0.15s;
+  }
+  .modal input:focus, .modal select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .modal-actions {
+    display: flex; gap: 10px; justify-content: flex-end;
+    margin-top: 6px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-light);
+    border-radius: 5px;
+    border: 2px solid var(--bg-1);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--fg-2); }
+
+  .toast-container {
+    position: fixed; bottom: 24px; left: 24px;
+    display: flex; flex-direction: column; gap: 10px;
+    z-index: 2000;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-right: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 10px;
+    min-width: 260px;
+    max-width: 380px;
+    animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: auto;
+    font-weight: 500;
+  }
+  .toast svg { flex-shrink: 0; }
+  .toast.success { border-right-color: var(--success); }
+  .toast.success svg { color: var(--success); }
+  .toast.error { border-right-color: var(--danger); }
+  .toast.error svg { color: var(--danger); }
+  .toast.warning { border-right-color: var(--warning); }
+  .toast.warning svg { color: var(--warning); }
+  @keyframes toastIn {
+    from { transform: translateX(-120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .toast.out {
+    animation: toastOut 0.3s forwards;
+  }
+  @keyframes toastOut {
+    to { transform: translateX(-120%); opacity: 0; }
+  }
+
+  .resizer {
+    width: 4px;
+    cursor: col-resize;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .resizer:hover, .resizer.dragging {
+    background: var(--accent);
+  }
+  .resizer::after {
+    content: '';
+    position: absolute;
+    inset: 40% -4px;
+    border-radius: 2px;
+  }
+
+  [data-tooltip] { position: relative; }
+  [data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 50%; transform: translateX(50%);
+    background: var(--bg-3);
+    color: var(--fg-0);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 3000;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.15s;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark icon-18">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 18 22 12 16 6"></polyline>
+        <polyline points="8 6 2 12 8 18"></polyline>
+      </svg>
+    </div>
+    <div class="logo-text">Web <span>IDE</span></div>
+  </div>
+
+  <div class="header-spacer"></div>
+
+  <button class="btn" id="btn-new-file" data-tooltip="فایل جدید">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>فایل جدید</span>
+  </button>
+
+  <button class="btn btn-primary" id="btn-run" data-tooltip="Ctrl+Enter">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+    </svg>
+    <span>اجرا</span>
+  </button>
+
+  <button class="btn btn-icon" id="btn-upload" data-tooltip="آپلود پروژه">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="17 8 12 3 7 8"></polyline>
+      <line x1="12" y1="3" x2="12" y2="15"></line>
+    </svg>
+  </button>
+
+  <button class="btn btn-icon" id="btn-download" data-tooltip="دانلود ZIP">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+  </button>
+
+  <button class="btn btn-icon btn-danger" id="btn-reset" data-tooltip="پاک کردن همه">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"></polyline>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+    </svg>
+  </button>
+
+  <div class="theme-toggle" id="theme-toggle" title="تغییر تم">
+    <div class="knob">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="theme-icon">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept=".zip,.html,.js,.css,.php" style="display:none">
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        فایل‌ها
+      </span>
+      <span class="file-count-badge" id="file-count">0</span>
+    </div>
+    <div class="file-list" id="file-list"></div>
+  </aside>
+
+  <div class="main-area">
+    <div class="split" id="split">
+      <div class="pane editor-pane" id="editor-pane">
+        <div class="editor-toolbar">
+          <div class="current-file">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span id="current-file-name">—</span>
+          </div>
+          <div style="flex:1"></div>
+          <span class="status saved" id="save-status">
+            <span class="status-dot"></span>
+            <span>ذخیره شده</span>
+          </span>
+        </div>
+        <div class="editor-container" id="editor-container"></div>
+      </div>
+      <div class="resizer" id="resizer"></div>
+      <div class="pane preview-pane">
+        <div class="pane-header">
+          <div class="pane-header-left">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>پیش‌نمایش</span>
+          </div>
+          <button class="btn btn-icon" id="btn-refresh" data-tooltip="رفرش">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+        <iframe id="preview" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-same-origin"></iframe>
+      </div>
+    </div>
+
+    <div class="console-panel" id="console-panel">
+      <div class="console-header">
+        <div class="console-title">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>کنسول</span>
+          <span class="console-badge" id="console-count">0</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-icon" id="btn-clear-console" data-tooltip="پاک کردن کنسول">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+            </svg>
+          </button>
+          <button class="btn btn-icon" id="btn-toggle-console" data-tooltip="جمع/باز کردن">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="console-body" id="console-body">
+        <div class="console-entry info">✨ آماده. شروع کن به کدنویسی...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon icon-20">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+          <polyline points="13 2 13 9 20 9"></polyline>
+        </svg>
+      </div>
+      <h3>فایل جدید</h3>
+    </div>
+    <label>نام فایل</label>
+    <input type="text" id="modal-filename" placeholder="مثلا: style.css">
+    <label>نوع فایل</label>
+    <select id="modal-type">
+      <option value="html">HTML</option>
+      <option value="css">CSS</option>
+      <option value="js">JavaScript</option>
+      <option value="php">PHP (فقط ذخیره)</option>
+      <option value="txt">Text</option>
+    </select>
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel">لغو</button>
+      <button class="btn btn-primary" id="modal-confirm">ساخت فایل</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+const STORAGE_KEY = 'webide_pro_project_v2';
+const STORAGE_THEME = 'webide_pro_theme';
+const webApp = window.Eitaa && window.Eitaa.WebApp;
+
+const state = {
+  files: {},
+  activeFile: null,
+  editor: null,
+  consoleCount: 0,
+  errorCount: 0
+};
+
+const $ = id => document.getElementById(id);
+
+const ICONS = {
+  success: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+  error: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+  warning: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+};
+
+const toast = (msg, type='success') => {
+  const c = $('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `${ICONS[type] || ICONS.success}<span>${escapeHtml(msg)}</span>`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 300);
+  }, 3200);
+};
+
+const fileExt = name => {
+  const i = name.lastIndexOf('.');
+  return i >= 0 ? name.slice(i+1).toLowerCase() : '';
+};
+
+const modeFor = ext => {
+  switch(ext) {
+    case 'html': case 'htm': return 'htmlmixed';
+    case 'css': return 'css';
+    case 'js': case 'mjs': return 'javascript';
+    case 'php': return 'php';
+    default: return null;
+  }
+};
+
+function initEitaa() {
+  if (!webApp) return;
+  try {
+    webApp.ready();
+    webApp.expand();
+    if (webApp.requestFullscreen) webApp.requestFullscreen();
+    if (webApp.disableVerticalSwipes) webApp.disableVerticalSwipes();
+    if (webApp.setHeaderColor) webApp.setHeaderColor('#13131c');
+    if (webApp.BackButton && webApp.BackButton.hide) webApp.BackButton.hide();
+  } catch(e) {}
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(STORAGE_THEME, theme);
+  const icon = $('theme-icon');
+  if (theme === 'dark') {
+    icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    if (webApp && webApp.setHeaderColor) { try { webApp.setHeaderColor('#13131c'); } catch(e) {} }
+  } else {
+    icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+    if (webApp && webApp.setHeaderColor) { try { webApp.setHeaderColor('#ffffff'); } catch(e) {} }
+  }
+  if (state.editor) setTimeout(() => state.editor.refresh(), 100);
+}
+
+function logToConsole(message, type='log', source='') {
+  const body = $('console-body');
+  const entry = document.createElement('div');
+  entry.className = `console-entry ${type}`;
+  const time = new Date().toLocaleTimeString('fa-IR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  entry.innerHTML = `<span class="console-time">${time}${source ? ' • ' + source : ''}</span>\n${escapeHtml(message)}`;
+  body.appendChild(entry);
+  body.scrollTop = body.scrollHeight;
+  state.consoleCount++;
+  $('console-count').textContent = state.consoleCount;
+  if (type === 'error') {
+    state.errorCount++;
+    $('console-count').classList.add('has-error');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function defaultFiles() {
+  return {
+    'index.html': `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>پروژه من</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>سلام دنیا 👋</h1>
+    <p>کد رو تغییر بده و نتیجه رو ببین!</p>
+    <button id="myBtn">کلیک کن</button>
+  </div>
+  <script src="script.js"><\/script>
+</body>
+</html>`,
+    'style.css': `body {
+  font-family: Tahoma, sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: white;
+}
+.card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+h1 { font-size: 2.5rem; margin-bottom: 10px; }
+button {
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: white;
+  color: #764ba2;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+button:hover { transform: scale(1.05); }`,
+    'script.js': `console.log('🚀 آماده!');
+
+document.getElementById('myBtn').addEventListener('click', () => {
+  alert('سلام! دکمه کار کرد ✅');
+  console.log('کلیک شد');
+});`
+  };
+}
+
+function saveProject() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      files: state.files,
+      activeFile: state.activeFile
+    }));
+    setSaveStatus(true);
+  } catch(e) {
+    logToConsole('خطا در ذخیره: ' + e.message, 'error', 'Storage');
+  }
+}
+
+function loadProject() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data && data.files && Object.keys(data.files).length) {
+      state.files = data.files;
+      state.activeFile = data.activeFile || Object.keys(data.files)[0];
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function setSaveStatus(saved) {
+  const el = $('save-status');
+  el.className = 'status ' + (saved ? 'saved' : 'unsaved');
+  el.innerHTML = `<span class="status-dot"></span><span>${saved ? 'ذخیره شده' : 'در حال ذخیره...'}</span>`;
+}
+
+function renderFileList() {
+  const list = $('file-list');
+  list.innerHTML = '';
+  const names = Object.keys(state.files).sort((a,b) => {
+    const order = { html: 0, css: 1, js: 2, php: 3 };
+    const ea = order[fileExt(a)] ?? 9;
+    const eb = order[fileExt(b)] ?? 9;
+    return ea - eb || a.localeCompare(b);
+  });
+  names.forEach(name => {
+    const ext = fileExt(name);
+    const item = document.createElement('div');
+    item.className = 'file-item' + (name === state.activeFile ? ' active' : '');
+    item.innerHTML = `
+      <div class="file-icon ${ext}">${(ext || 'txt').toUpperCase().slice(0,4)}</div>
+      <span class="name">${escapeHtml(name)}</span>
+      <button class="del" title="حذف">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    `;
+    item.onclick = (e) => {
+      if (e.target.closest('.del')) deleteFile(name);
+      else openFile(name);
+    };
+    list.appendChild(item);
+  });
+  $('file-count').textContent = names.length;
+}
+
+function openFile(name) {
+  if (!state.editor) return;
+  if (state.activeFile && state.editor) {
+    state.files[state.activeFile] = state.editor.getValue();
+  }
+  state.activeFile = name;
+  const content = state.files[name] ?? '';
+  const mode = modeFor(fileExt(name));
+  state.editor.setOption('mode', mode || 'text/plain');
+  state.editor.setValue(content);
+  $('current-file-name').textContent = name;
+  renderFileList();
+  saveProject();
+}
+
+function createFile(name, content='') {
+  if (!name.trim()) { toast('نام فایل خالی است', 'error'); return; }
+  if (state.files[name] !== undefined) {
+    toast('این فایل وجود دارد', 'error'); return;
+  }
+  state.files[name] = content;
+  renderFileList();
+  openFile(name);
+  toast(`فایل "${name}" ساخته شد`, 'success');
+}
+
+function deleteFile(name) {
+  if (!confirm(`فایل "${name}" حذف شود؟`)) return;
+  delete state.files[name];
+  if (state.activeFile === name) {
+    const remaining = Object.keys(state.files);
+    state.activeFile = remaining[0] || null;
+    if (state.activeFile) openFile(state.activeFile);
+    else if (state.editor) state.editor.setValue('');
+  }
+  renderFileList();
+  saveProject();
+  toast(`فایل "${name}" حذف شد`, 'warning');
+}
+
+function buildPreview() {
+  if (state.activeFile && state.editor) {
+    state.files[state.activeFile] = state.editor.getValue();
+  }
+  const htmlFile = state.files['index.html'] ? 'index.html'
+    : Object.keys(state.files).find(f => fileExt(f) === 'html');
+
+  if (!htmlFile) {
+    $('preview').srcdoc = `<!DOCTYPE html><html><body style="font-family:Tahoma;padding:40px;color:#666;text-align:center;">
+      <h2>📄 فایل HTML یافت نشد</h2><p>یک فایل index.html بسازید.</p></body></html>`;
+    return;
+  }
+
+  let html = state.files[htmlFile];
+
+  html = html.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (match, href) => {
+    if (state.files[href] !== undefined) return `<style>\n${state.files[href]}\n</style>`;
+    return match;
+  });
+  html = html.replace(/<script[^>]*src=["']([^"']+\.js)["'][^>]*><\/script>/gi, (match, src) => {
+    if (state.files[src] !== undefined) return `<script>\n${state.files[src]}\n<\/script>`;
+    return match;
+  });
+
+  const bridge = `
+<script>
+(function(){
+  const send = (type, args) => {
+    try {
+      parent.postMessage({
+        __webide: true, type,
+        message: args.map(a => {
+          try {
+            if (typeof a === 'object') return JSON.stringify(a, null, 2);
+            return String(a);
+          } catch(e) { return String(a); }
+        }).join(' '),
+        timestamp: Date.now()
+      }, '*');
+    } catch(e) {}
+  };
+  const _log = console.log, _warn = console.warn, _error = console.error, _info = console.info;
+  console.log = (...a) => { send('log', a); _log.apply(console, a); };
+  console.warn = (...a) => { send('warn', a); _warn.apply(console, a); };
+  console.error = (...a) => { send('error', a); _error.apply(console, a); };
+  console.info = (...a) => { send('info', a); _info.apply(console, a); };
+  window.addEventListener('error', (e) => {
+    parent.postMessage({ __webide: true, type: 'error_runtime', detail: {
+      message: e.message, source: e.filename, line: e.lineno, col: e.colno,
+      stack: e.error && e.error.stack ? e.error.stack : ''
+    }, timestamp: Date.now() }, '*');
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    parent.postMessage({ __webide: true, type: 'error_runtime', detail: {
+      message: 'Unhandled Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason),
+      stack: e.reason && e.reason.stack ? e.reason.stack : ''
+    }, timestamp: Date.now() }, '*');
+  });
+  parent.postMessage({ __webide: true, type: 'ready' }, '*');
+})();
+<\/script>`;
+  if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, bridge + '</head>');
+  else html = bridge + html;
+
+  $('preview').srcdoc = html;
+}
+
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || !d.__webide) return;
+  if (d.type === 'ready') return;
+  if (d.type === 'log') logToConsole(d.message, 'log', 'iframe');
+  if (d.type === 'warn') logToConsole(d.message, 'warn', 'iframe');
+  if (d.type === 'info') logToConsole(d.message, 'info', 'iframe');
+  if (d.type === 'error') logToConsole(d.message, 'error', 'iframe');
+  if (d.type === 'error_runtime') {
+    const det = d.detail || {};
+    let text = `⛔ ${det.message || 'خطای ناشناخته'}`;
+    if (det.line) text += `\n   ↳ خط ${det.line}${det.col ? ':' + det.col : ''}`;
+    if (det.source) text += `\n   ↳ فایل: ${det.source}`;
+    if (det.stack) text += `\n   ↳ Stack:\n${det.stack}`;
+    logToConsole(text, 'error', 'Runtime');
+  }
+});
+
+async function downloadZip() {
+  try {
+    if (state.activeFile && state.editor) {
+      state.files[state.activeFile] = state.editor.getValue();
+    }
+    const zip = new JSZip();
+    Object.entries(state.files).forEach(([name, content]) => zip.file(name, content));
+    zip.file('README.txt', 'پروژه صادر شده از Web IDE Pro\nتاریخ: ' + new Date().toLocaleString('fa-IR'));
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `webide-${Date.now()}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('پروژه دانلود شد', 'success');
+  } catch(err) {
+    toast('خطا در ZIP: ' + err.message, 'error');
+    logToConsole('ZIP Error: ' + err.stack, 'error', 'System');
+  }
+}
+
+async function uploadProject(file) {
+  try {
+    if (file.name.endsWith('.zip')) {
+      const zip = await JSZip.loadAsync(file);
+      const newFiles = {};
+      for (const [path, entry] of Object.entries(zip.files)) {
+        if (!entry.dir) newFiles[path] = await entry.async('string');
+      }
+      if (!Object.keys(newFiles).length) throw new Error('ZIP خالی است');
+      state.files = newFiles;
+      state.activeFile = Object.keys(newFiles)[0];
+      renderFileList();
+      openFile(state.activeFile);
+      saveProject();
+      buildPreview();
+      toast(`${Object.keys(newFiles).length} فایل بازیابی شد`, 'success');
+    } else {
+      const content = await file.text();
+      state.files[file.name] = content;
+      renderFileList();
+      openFile(file.name);
+      saveProject();
+      buildPreview();
+      toast(`فایل اضافه شد`, 'success');
+    }
+  } catch(err) {
+    toast('خطا: ' + err.message, 'error');
+  }
+}
+
+function resetAll() {
+  if (!confirm('همه چیز پاک شود و پروژه پیش‌فرض بازگردد؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.files = defaultFiles();
+  state.activeFile = 'index.html';
+  state.consoleCount = 0;
+  state.errorCount = 0;
+  $('console-count').textContent = '0';
+  $('console-count').classList.remove('has-error');
+  renderFileList();
+  openFile('index.html');
+  saveProject();
+  buildPreview();
+  toast('پروژه ریست شد', 'warning');
+}
+
+function init() {
+  initEitaa();
+
+  const savedTheme = localStorage.getItem(STORAGE_THEME) || 'dark';
+  setTheme(savedTheme);
+  $('theme-toggle').onclick = () => {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+
+  if (webApp && webApp.onEvent) {
+    try {
+      webApp.onEvent('themeChanged', () => {
+        if (webApp.colorScheme) setTheme(webApp.colorScheme === 'dark' ? 'dark' : 'light');
+      });
+    } catch(e) {}
+  }
+
+  if (!loadProject()) {
+    state.files = defaultFiles();
+    state.activeFile = 'index.html';
+  }
+
+  state.editor = CodeMirror($('editor-container'), {
+    value: '',
+    mode: 'htmlmixed',
+    lineNumbers: true,
+    lineWrapping: true,
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    foldGutter: true,
+    gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
+    tabSize: 2,
+    indentUnit: 2,
+    styleActiveLine: true,
+  });
+
+  state.editor.on('change', () => {
+    setSaveStatus(false);
+    if (state.activeFile) state.files[state.activeFile] = state.editor.getValue();
+    clearTimeout(window.__saveTimer);
+    window.__saveTimer = setTimeout(() => {
+      saveProject();
+      buildPreview();
+    }, 500);
+  });
+
+  renderFileList();
+  if (state.activeFile && state.files[state.activeFile] !== undefined) openFile(state.activeFile);
+  else if (Object.keys(state.files).length) openFile(Object.keys(state.files)[0]);
+
+  buildPreview();
+
+  $('btn-new-file').onclick = () => {
+    $('modal-filename').value = '';
+    $('modal').classList.add('active');
+    setTimeout(() => $('modal-filename').focus(), 100);
+  };
+  $('modal-cancel').onclick = () => $('modal').classList.remove('active');
+  $('modal-confirm').onclick = () => {
+    const name = $('modal-filename').value.trim();
+    let finalName = name;
+    if (name && !name.includes('.')) finalName = name + '.' + $('modal-type').value;
+    if (finalName) {
+      createFile(finalName, '');
+      $('modal').classList.remove('active');
+    }
+  };
+  $('modal-filename').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('modal-confirm').click();
+    if (e.key === 'Escape') $('modal-cancel').click();
+  });
+
+  $('btn-run').onclick = () => { buildPreview(); toast('اجرا شد', 'success'); };
+  $('btn-refresh').onclick = buildPreview;
+  $('btn-download').onclick = downloadZip;
+  $('btn-reset').onclick = resetAll;
+  $('btn-clear-console').onclick = () => {
+    $('console-body').innerHTML = '<div class="console-entry info">✨ کنسول پاک شد</div>';
+    state.consoleCount = 0;
+    state.errorCount = 0;
+    $('console-count').textContent = '0';
+    $('console-count').classList.remove('has-error');
+  };
+  $('btn-toggle-console').onclick = () => {
+    $('console-panel').classList.toggle('collapsed');
+    const icon = $('btn-toggle-console').querySelector('svg polyline');
+    if ($('console-panel').classList.contains('collapsed')) {
+      icon.setAttribute('points', '6 9 12 15 18 9');
+    } else {
+      icon.setAttribute('points', '18 15 12 9 6 15');
+    }
+  };
+  $('btn-upload').onclick = () => $('file-input').click();
+  $('file-input').onchange = (e) => {
+    if (e.target.files[0]) uploadProject(e.target.files[0]);
+    e.target.value = '';
+  };
+
+  const resizer = $('resizer');
+  const split = $('split');
+  const editorPane = $('editor-pane');
+  let dragging = false;
+  resizer.onmousedown = (e) => {
+    e.preventDefault();
+    dragging = true;
+    resizer.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  };
+  document.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const rect = split.getBoundingClientRect();
+    const pct = ((e.clientX - rect.left) / rect.width) * 100;
+    const clamped = Math.max(20, Math.min(80, pct));
+    editorPane.style.flex = `0 0 ${clamped}%`;
+  });
+  document.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('dragging');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    state.editor.refresh();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      if (state.activeFile && state.editor) state.files[state.activeFile] = state.editor.getValue();
+      saveProject();
+      buildPreview();
+      toast('ذخیره و اجرا شد', 'success');
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      buildPreview();
+    }
+  });
+
+  logToConsole('Web IDE آماده است ✨', 'info', 'System');
+  logToConsole('میانبر: Ctrl+S ذخیره • Ctrl+Enter اجرا', 'info', 'System');
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
