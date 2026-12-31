@@ -149,40 +149,61 @@
 
   .card-meta {
     display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-wrap: nowrap;
     align-items: center;
+    overflow: hidden;
+  }
+
+  /* نوار متحرک برای تگ‌ها */
+  .card-meta-inner {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .card-meta-inner.scroll {
+    animation: metaScroll 8s linear infinite;
+  }
+
+  @keyframes metaScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(50%); }
   }
 
   .card-tag {
     display: inline-block;
-    font-size: 0.72rem; font-weight: 400;
+    font-size: 0.6rem; font-weight: 400;
     color: #ffb347;
     border: 1px solid rgba(255,165,60,0.6);
     border-radius: 100px;
-    padding: 3px 12px;
-    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    letter-spacing: 0.3px;
     backdrop-filter: blur(4px);
     background: rgba(255,165,60,0.08);
+    flex-shrink: 0;
   }
 
   .status {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 0.68rem;
+    gap: 4px;
+    font-size: 0.56rem;
     font-weight: 700;
-    padding: 3px 10px;
+    padding: 2px 7px;
     border-radius: 100px;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
     backdrop-filter: blur(4px);
+    flex-shrink: 0;
   }
   .status::before {
     content: '';
-    width: 6px; height: 6px;
+    width: 5px; height: 5px;
     border-radius: 50%;
     background: currentColor;
-    box-shadow: 0 0 6px currentColor;
+    box-shadow: 0 0 5px currentColor;
   }
   .status.active   { color: #4ade80; background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.5); }
   .status.soon     { color: #facc15; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.5); }
@@ -191,17 +212,18 @@
   .kind {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.68rem;
+    gap: 3px;
+    font-size: 0.56rem;
     font-weight: 400;
-    padding: 3px 10px;
+    padding: 2px 7px;
     border-radius: 100px;
     color: #fff;
     backdrop-filter: blur(4px);
     border: 1px solid rgba(255,255,255,0.25);
     background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
   }
-  .kind svg { width: 10px; height: 10px; }
+  .kind svg { width: 8px; height: 8px; }
 
   .official {
     position: absolute;
@@ -210,10 +232,10 @@
     z-index: 5;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #fff;
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.5px;
-    padding: 4px 12px;
+    padding: 3px 10px;
     border-radius: 100px;
     box-shadow: 0 0 0 1px rgba(255,255,255,0.2), 0 4px 14px rgba(37, 99, 235, 0.6);
     animation: officialGlow 2s ease-in-out infinite;
@@ -235,17 +257,18 @@
   }
 
   .card.is-disabled { cursor: not-allowed; }
-  .card.is-disabled img { filter: grayscale(0.8) brightness(0.7); }
+  .card.is-disabled img { filter: grayscale(0.85) brightness(0.45); }
   .card.is-disabled .worm rect { animation-play-state: paused; opacity: 0.3; }
   .card.is-disabled:hover { transform: translateY(0) scale(1) !important; }
-  .card.is-disabled:hover img { transform: none; }
+  .card.is-disabled:hover img { transform: none; filter: grayscale(0.85) brightness(0.45); }
   .card.is-disabled:hover::after { opacity: 0; }
   .card.is-disabled .card-content { transform: translateY(0); opacity: 1; }
 
   .card.is-soon { cursor: pointer; }
-  .card.is-soon .worm rect { animation-play-state: paused; opacity: 0.5; }
+  .card.is-soon img { filter: brightness(0.42) saturate(0.85); }
+  .card.is-soon .worm rect { animation-play-state: paused; opacity: 0.45; }
   .card.is-soon:hover { transform: translateY(0) scale(1) !important; }
-  .card.is-soon:hover img { transform: none; filter: brightness(0.85); }
+  .card.is-soon:hover img { transform: none; filter: brightness(0.5) saturate(0.85); }
   .card.is-soon:hover::after { opacity: 1; }
   .card.is-soon .card-content { transform: translateY(0); opacity: 1; }
 
@@ -384,11 +407,13 @@
   }
 
   @media (max-width: 640px) {
-    .card-title { font-size: 0.8rem; }
-    .card-tag { font-size: 0.62rem; padding: 2px 9px; }
-    .status, .kind { font-size: 0.58rem; padding: 2px 8px; }
-    .card-content { padding: 12px 10px; }
-    .official { font-size: 0.6rem; padding: 3px 10px; top: 8px; left: 8px; }
+    .card-title { font-size: 0.75rem; margin-bottom: 6px; }
+    .card-tag { font-size: 0.52rem; padding: 1px 6px; }
+    .status, .kind { font-size: 0.5rem; padding: 1px 5px; }
+    .kind svg { width: 7px; height: 7px; }
+    .status::before { width: 4px; height: 4px; }
+    .card-content { padding: 10px 8px; }
+    .official { font-size: 0.55rem; padding: 2px 8px; top: 8px; left: 8px; }
     .star { width: 34px; height: 34px; }
     .modal-steps { gap: 8px; }
   }
@@ -764,17 +789,31 @@
           <div class="card-content">
             <div class="card-title">${item.name}</div>
             <div class="card-meta">
-              <span class="status ${item.status}">${STATUS_LABEL[item.status]}</span>
-              <span class="kind">
-                <svg><use href="#${kindIcon}"></use></svg>
-                ${kindLabel}
-              </span>
-              <span class="card-tag">${item.tag}</span>
+              <div class="card-meta-inner">
+                <span class="status ${item.status}">${STATUS_LABEL[item.status]}</span>
+                <span class="kind">
+                  <svg><use href="#${kindIcon}"></use></svg>
+                  ${kindLabel}
+                </span>
+                <span class="card-tag">${item.tag}</span>
+              </div>
             </div>
           </div>
         </a>
       `;
     }).join('');
+
+    // چک کن اگه محتوای تگ‌ها از عرض کارت بیشتره، اسکرول کن
+    gallery.querySelectorAll('.card').forEach((card) => {
+      const meta = card.querySelector('.card-meta');
+      const inner = card.querySelector('.card-meta-inner');
+      if (meta && inner) {
+        if (inner.scrollWidth > meta.clientWidth + 2) {
+          inner.classList.add('scroll');
+          inner.style.paddingLeft = '20px';
+        }
+      }
+    });
 
     gallery.querySelectorAll('.card').forEach((card) => {
       card.addEventListener('click', (e) => {
