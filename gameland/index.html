@@ -155,7 +155,6 @@
     overflow: hidden;
   }
 
-  /* نوار متحرک برای تگ‌ها */
   .card-meta-inner {
     display: inline-flex;
     gap: 4px;
@@ -525,6 +524,15 @@
       status: "soon",
       kind: "app",
       link: "https://eitaa.com/gameland_app/Quizico/"
+    },
+    {
+      id: "p3",
+      image: "https://cdn.imgurl.ir/uploads/e380678_.jpg",
+      name: "جاسوس مافیایی",
+      tag: "بازی استراتژیک مافیایی",
+      status: "soon",
+      kind: "app",
+      link: "https://eitaa.com/gameland_app/Spy/"
     }
   ];
 
@@ -803,7 +811,6 @@
       `;
     }).join('');
 
-    // چک کن اگه محتوای تگ‌ها از عرض کارت بیشتره، اسکرول کن
     gallery.querySelectorAll('.card').forEach((card) => {
       const meta = card.querySelector('.card-meta');
       const inner = card.querySelector('.card-meta-inner');
